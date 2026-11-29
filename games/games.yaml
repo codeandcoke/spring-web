@@ -1,0 +1,142 @@
+openapi: 3.0.1
+info:
+  title: Games API
+  description: API to manage Games
+  version: 1.0.0
+servers:
+  - url: 'https://games.svalero.com'
+paths:
+  /games:
+    get:
+      summary: Returns a list of games
+      description: |
+        Returns a list of **all games**
+        More description details
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GameOut'
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalServerError'
+    post:
+      summary: Registers a new game
+      description: Registers a new game in the database
+      requestBody:
+        description: Game details
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GameIn'
+      responses:
+        '201':
+          description: The game has been registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameOut'
+        '400':
+          description: There are validation errors
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequest'
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalServerError'
+
+components:
+  schemas:
+    GameIn:
+      type: object
+      properties:
+        title:
+          type: string
+          description: Game title
+          example: Just Cause 3
+        publisher:
+          type: string
+          description: Game publisher
+          example: RockStar
+        releaseDate:
+          type: string
+          format: date
+          description: Date when the game was released
+        price:
+          type: number
+          format: float
+          description: Game price
+          example: 45.50
+        description:
+          type: string
+          description: Game description
+          example: Fighting game
+        rate:
+          type: number
+          format: int32
+          description: Average rate for this game
+          example: 4
+        maxUsers:
+          type: number
+          format: int32
+          description: Max users
+          example: 30
+    GameOut:
+      allOf:
+        - type: object
+          properties:
+            id:
+              type: number
+              format: int64
+              description: Game id
+              example: 12
+            registeredDate:
+              type: string
+              format: date
+              description: Date when the game was registered
+        - $ref: '#/components/schemas/GameIn'
+    InternalServerError:
+      type: object
+      properties:
+        errorCode:
+          type: number
+          format: int32
+          description: Http status code
+          example: 500
+        errorMessage:
+          type: string
+          description: Error message
+          example: Internal Server Error
+        errors:
+          type: array
+          items:
+            type: string
+          example: []
+    BadRequest:
+      type: object
+      properties:
+        errorCode:
+          type: number
+          format: int32
+          description: Http status code
+          example: 400
+        errorMessage:
+          type: string
+          description: Error message
+          example: Validation errors
+        errors:
+          type: array
+          items:
+            type: string
+          example: []
