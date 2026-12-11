@@ -1,0 +1,1873 @@
+openapi: 3.0.3
+
+info:
+  title: Export Charge
+  description: API for including data about an export charge, as well as monitoring its status. This API also has endpoints to generate and download the remittance letter.
+  version: 1.0.0
+servers:
+  - url: https://trust-sandbox.api.santander.com.br/inclusion_export_charges/v1
+    description: Sandbox Environment
+  - url: https://trust-open.api.santander.com.br/inclusion_export_charges/v1
+    description: Production Environment
+
+tags:
+  - name: Default methods
+
+paths:
+  /export_charges:
+    post:
+      tags:
+        - Default methods
+      parameters:
+        - $ref: '#/components/parameters/X-Application-KeyTemplate'
+      summary: Creates a new export charge.
+      description: Creates a new export charge.
+      requestBody:
+        $ref: '#/components/requestBodies/CreateImportarCobrancaRequest'
+      responses:
+        "200":
+          $ref: '#/components/responses/ImportarCobrancaResponseOk'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "406":
+          $ref: '#/components/responses/NotAcceptable'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntity'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+      security:
+        - ExternalToken: []
+          ApiKeyHeader: []
+
+    get:
+      tags:
+        - Default methods
+      parameters:
+        - $ref: '#/components/parameters/X-Application-KeyTemplate'
+        - $ref: '#/components/parameters/NumeroDocumentoTemplate'
+        - $ref: '#/components/parameters/DataInicioTemplate'
+        - $ref: '#/components/parameters/DataFimTemplate'
+        - $ref: '#/components/parameters/ReferenciaTemplate'
+        - $ref: '#/components/parameters/MoedaTemplate'
+        - $ref: '#/components/parameters/FaturaTemplate'
+        - $ref: '#/components/parameters/NumeroBlTemplate'
+        - $ref: '#/components/parameters/ImportadorTemplate'
+        - $ref: '#/components/parameters/StatusTemplate'
+        - $ref: '#/components/parameters/PageTemplate'
+        - $ref: '#/components/parameters/LimitTemplate'
+        - $ref: '#/components/parameters/OffsetTemplate'
+        - $ref: '#/components/parameters/SortTemplate'
+      summary: Lists and returns the statuses of export charges.
+      description: Lists and returns the statuses of export charges.
+      responses:
+        "200":
+          $ref: '#/components/responses/ListCobrancaResponseOk'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "406":
+          $ref: '#/components/responses/NotAcceptable'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntity'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+      security:
+        - ExternalToken: []
+          ApiKeyHeader: []
+
+  /export_charges/{exportChargeId}/remittance_letters:
+    post:
+      tags:
+        - Default methods
+      parameters:
+        - $ref: '#/components/parameters/X-Application-KeyTemplate'
+        - $ref: '#/components/parameters/ExportChargesId'
+      summary: Generates a remittance letter for an export charge.
+      description: Generates a remittance letter for an export charge.
+      requestBody:
+        $ref: '#/components/requestBodies/CreateCartaRemessaRequest'
+      responses:
+        "200":
+          $ref: '#/components/responses/CreateCartaRemessaResponseOk'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "406":
+          $ref: '#/components/responses/NotAcceptable'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntity'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+      security:
+        - ExternalToken: []
+          ApiKeyHeader: []
+
+  /export_charges/{exportChargeId}/remittance_letters/{remittanceLetterId}:
+    get:
+      tags:
+        - Default methods
+      summary: Downloads a remittance letter.
+      description: Downloads a remittance letter.
+      parameters:
+        - $ref: '#/components/parameters/X-Application-KeyTemplate'
+        - $ref: '#/components/parameters/ExportChargesId'
+        - $ref: '#/components/parameters/RemittanceLetterId'
+        - $ref: '#/components/parameters/DocumentNumber'
+      responses:
+        "200":
+          $ref: '#/components/responses/DownloadCartaRemessaResponseOk'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "406":
+          $ref: '#/components/responses/NotAcceptable'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntity'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+      security:
+        - ExternalToken: []
+          ApiKeyHeader: []
+
+components:
+  schemas:
+    PageableTracking:
+      type: object
+      required:
+        - '_pageable'
+        - '_content'
+      allOf:
+        - $ref: '#/components/schemas/PageableTemplate'
+        - type: object
+          properties:
+            '_content':
+              type: array
+              items:
+                allOf:
+                  - $ref: '#/components/schemas/TrackingBase'
+                  - type: object
+
+    TrackingBase:
+      description: Export charges tracking base
+      x-santander-dictionary-entity: ExportChargesTracking
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+          example: 15679
+          x-santander-security-cdo-level: confidential
+          x-santander-security-encrypt-type: normal
+        codigoOperacao:
+          type: string
+          example: 22472
+          x-santander-security-cdo-level: confidential
+          x-santander-security-encrypt-type: normal
+        dataOperacao:
+          type: string
+          format: date
+          example: 2022-10-13
+          x-santander-security-cdo-level: confidential
+          x-santander-security-encrypt-type: normal
+        statusVi:
+          type: integer
+          format: int32
+          example: 2
+          x-santander-security-cdo-level: confidential
+          x-santander-security-encrypt-type: normal
+        justificativaVi:
+          type: string
+          example: ok
+          x-santander-security-cdo-level: confidential
+          x-santander-security-encrypt-type: normal
+        textoRetornoIntegracaoCobrancaVi:
+          type: string
+          example: "<faultstring xml:lang=pt-BR>The formatter threw an exception while trying to deserialize the message: There was an error while trying to deserializ"
+          x-santander-security-cdo-level: confidential
+          x-santander-security-encrypt-type: normal
+        bankId:
+          type: string
+          example: 2000294
+          x-santander-security-cdo-level: confidential
+          x-santander-security-encrypt-type: normal
+        banqueiro:
+          type: string
+          example: BSCHKYK0XX
+          x-santander-security-cdo-level: confidential
+          x-santander-security-encrypt-type: normal
+        referenciaFatura:
+          type: string
+          example: INVOIICENR
+          x-santander-security-cdo-level: confidential
+          x-santander-security-encrypt-type: normal
+        paisImportador:
+          type: string
+          example: JP
+          x-santander-security-cdo-level: confidential
+          x-santander-security-encrypt-type: normal
+        numeroPernumper:
+          type: string
+          example: 08118881
+          x-santander-security-cdo-level: confidential
+          x-santander-security-encrypt-type: normal
+        agencia:
+          type: integer
+          format: int32
+          example: 33
+          x-santander-security-cdo-level: confidential
+          x-santander-security-encrypt-type: normal
+        numero:
+          type: string
+          example: CEX1274
+          x-santander-security-cdo-level: confidential
+          x-santander-security-encrypt-type: normal
+        numeroDocumento:
+          type: integer
+          format: int64
+          example: 2916265000160
+          x-santander-security-cdo-level: confidential
+          x-santander-security-encrypt-type: normal
+        nomeAb:
+          type: string
+          example: 08118881
+          x-santander-security-cdo-level: confidential
+          x-santander-security-encrypt-type: normal
+        nomeImportador:
+          type: string
+          example: MAGMA FOODS NV
+          x-santander-security-cdo-level: confidential
+          x-santander-security-encrypt-type: normal
+        nomeExportador:
+          type: string
+          example: LRQ RTO
+          x-santander-security-cdo-level: confidential
+          x-santander-security-encrypt-type: normal
+        enderecoImportador:
+          type: string
+          format: nullable
+          x-santander-security-cdo-level: confidential
+          x-santander-security-encrypt-type: normal
+        nomeAgente:
+          type: string
+          format: nullable
+          x-santander-security-cdo-level: confidential
+          x-santander-security-encrypt-type: normal
+        nomeBancoRemetente:
+          type: string
+          example: SANTANDER CAYMAN BANK HK
+          minLength: 1
+          maxLength: 50
+          x-santander-security-cdo-level: confidential
+          x-santander-security-encrypt-type: normal
+        nomeCourier:
+          type: string
+          format: nullable
+          x-santander-security-cdo-level: confidential
+          x-santander-security-encrypt-type: normal
+        numeroCourier:
+          type: string
+          format: nullable
+          x-santander-security-cdo-level: confidential
+          x-santander-security-encrypt-type: normal
+        numeroBl:
+          type: string
+          format: nullable
+          x-santander-security-cdo-level: confidential
+          x-santander-security-encrypt-type: normal
+        docct:
+          type: string
+          example: See instructions
+          x-santander-security-cdo-level: confidential
+          x-santander-security-encrypt-type: normal
+        refInterna:
+          type: string
+          format: nullable
+          x-santander-security-cdo-level: confidential
+          x-santander-security-encrypt-type: normal
+        dataRg:
+          type: string
+          example: 12/09/2023
+          minLength: 10
+          maxLength: 10
+          x-santander-security-cdo-level: confidential
+          x-santander-security-encrypt-type: normal
+        dataVc:
+          type: string
+          example: 12/09/2023
+          x-santander-security-cdo-level: confidential
+          x-santander-security-encrypt-type: normal
+        dataEb:
+          type: string
+          format: nullable
+          x-santander-security-cdo-level: confidential
+          x-santander-security-encrypt-type: normal
+        valorAgt:
+          type: integer
+          format: int32
+          example: 0
+          x-santander-security-cdo-level: confidential
+          x-santander-security-encrypt-type: normal
+        valorDpc:
+          type: integer
+          format: int32
+          example: 0
+          x-santander-security-cdo-level: confidential
+          x-santander-security-encrypt-type: normal
+        valorJrs:
+          type: integer
+          format: int32
+          example: 0
+          x-santander-security-cdo-level: confidential
+          x-santander-security-encrypt-type: normal
+        valorBco:
+          type: integer
+          format: int32
+          example: 131220
+          x-santander-security-cdo-level: confidential
+          x-santander-security-encrypt-type: normal
+        moeda:
+          type: integer
+          format: int32
+          example: 220
+          x-santander-security-cdo-level: confidential
+          x-santander-security-encrypt-type: normal
+        valorSaldo:
+          type: integer
+          format: int32
+          example: 131220
+          x-santander-security-cdo-level: confidential
+          x-santander-security-encrypt-type: normal
+        swift:
+          type: string
+          example: USD
+          x-santander-security-cdo-level: confidential
+          x-santander-security-encrypt-type: normal
+        status:
+          type: string
+          example: OPEN
+          x-santander-security-cdo-level: confidential
+          x-santander-security-encrypt-type: normal
+
+    PageableTemplate:
+      description: Pageable template
+      x-santander-dictionary-entity: PageableTemplate
+      type: object
+      x-santander-security-cdo-level: internal
+      x-santander-security-encrypt-type: normal
+      properties:
+        '_pageable':
+          type: object
+          properties:
+            '_limit':
+              type: integer
+              minimum: 1
+              maximum: 50
+              description: Number of items per page.
+              exclusiveMinimum: false
+            '_offset':
+              type: integer
+              minimum: 0
+              description: Number of records skipped.
+              exclusiveMinimum: false
+            '_pageNumber':
+              type: integer
+              minimum: 0
+              description: Actual page number starting with zero.
+              exclusiveMinimum: false
+            '_pageElements':
+              type: integer
+              minimum: 0
+              description: Number of elements returned in this page.
+              exclusiveMinimum: false
+            '_totalPages':
+              type: integer
+              minimum: 1
+              description: Total number of pages starting with one.
+              exclusiveMinimum: false
+            '_totalElements':
+              type: integer
+              minimum: 0
+              description: Total number of elements.
+              exclusiveMinimum: false
+          required:
+            - '_limit'
+            - '_offset'
+            - '_pageNumber'
+            - '_pageElements'
+            - '_totalPages'
+            - '_totalElements'
+        '_content':
+          type: array
+          minItems: 0
+          maxItems: 10
+          items:
+            type: object #you must specilize it
+      required:
+        - '_pageable'
+        - '_content'
+
+    DocumentNumberRequestType:
+      type: string
+      description: Document number
+      example: "01429082000157"
+      default: "01429082000157"
+      x-santander-security-cdo-level: internal
+      x-santander-security-encrypt-type: normal
+
+    RemittanceLetterIdType:
+      type: string
+      description: Identification ID of the charge
+      example: 68153ebf-545b-47cb-96b2-e5c548ba0027
+      default: 68153ebf-545b-47cb-96b2-e5c548ba0027
+      x-santander-security-cdo-level: internal
+      x-santander-security-encrypt-type: normal
+
+    X-Application-KeyType:
+      type: string
+      example: KGbN9TqKsS1922fzRMzCG4KfdasB3SJ8
+      description: ClientID used for credential
+      x-santander-security-cdo-level: internal
+      x-santander-security-encrypt-type: normal
+
+    ExportChargesIdType:
+      type: string
+      description: Id de identificação da cobrança
+      example: 68153ebf-545b-47cb-96b2-e5c548ba0027
+      default: 68153ebf-545b-47cb-96b2-e5c548ba0027
+      x-santander-security-cdo-level: internal
+      x-santander-security-encrypt-type: normal
+
+    LimitTypeTemplate:
+      description: Number of records to be returned
+      x-santander-dictionary-entity: LimitTypeTemplate
+      type: integer
+      minimum: 1
+      exclusiveMinimum: false
+      maximum: 50
+      default: 10
+      x-santander-security-cdo-level: internal
+      x-santander-security-encrypt-type: normal
+
+    OffsetTypeTemplate:
+      description: Number of records to be skipped
+      x-santander-dictionary-entity: OffsetTypeTemplate
+      type: integer
+      minimum: 0
+      exclusiveMinimum: false
+      default: 0
+      x-santander-security-cdo-level: internal
+      x-santander-security-encrypt-type: normal
+
+    SortTypeTemplate:
+      description: Sort the result
+      x-santander-dictionary-entity: SortTypeTemplate
+      type: array
+      uniqueItems: true
+      maxItems: 2
+      x-santander-security-cdo-level: internal
+      x-santander-security-encrypt-type: normal
+      items:
+        type: string
+        pattern: ^(\+|\-)([a-zA-Z]+)(\.([a-zA-Z]+))*(.\*)?$
+
+    NumeroDocumentoListCobrancaRequestType:
+      type: string
+      example: 2916265000160
+      description: CNPJ document number
+      minLength: 14
+      maxLength: 14
+      x-santander-security-cdo-level: internal
+      x-santander-security-encrypt-type: normal
+
+    DataInicioListCobrancaRequestType:
+      type: string
+      example: 12/07/2023
+      description: Start date for collections research
+      x-santander-security-cdo-level: internal
+      x-santander-security-encrypt-type: normal
+
+    DataFimListCobrancaRequestType:
+      type: string
+      example: 12/09/2023
+      description: Final date for collections research
+      x-santander-security-cdo-level: internal
+      x-santander-security-encrypt-type: normal
+
+    ReferenciaListCobrancaRequestType:
+      type: string
+      example:
+      description: Export charge reference
+      minLength: 1
+      maxLength: 10
+      x-santander-security-cdo-level: internal
+      x-santander-security-encrypt-type: normal
+
+    MoedaListCobrancaRequestType:
+      type: string
+      example: BRL
+      description: Field for including currency, according to ISO 4217 standard
+      minLength: 3
+      maxLength: 3
+      x-santander-security-cdo-level: internal
+      x-santander-security-encrypt-type: normal
+
+    FaturaListCobrancaRequestType:
+      type: string
+      example: Fixed Maturity
+      description: Enter the type of invoice
+      x-santander-security-cdo-level: internal
+      x-santander-security-encrypt-type: normal
+
+    NumeroBlListCobrancaRequestType:
+      type: string
+      example:
+      description: Courier number
+      minLength: 1
+      maxLength: 300
+      x-santander-security-cdo-level: internal
+      x-santander-security-encrypt-type: normal
+
+    ImportadorListCobrancaRequestType:
+      type: string
+      example:
+      description: Importer name
+      minLength: 1
+      maxLength: 80
+      x-santander-security-cdo-level: internal
+      x-santander-security-encrypt-type: normal
+
+    StatusListCobrancaRequestType:
+      type: string
+      example: A
+      description: Collection status. A = Aberto; L = Liquidado
+      minLength: 1
+      maxLength: 80
+      x-santander-security-cdo-level: internal
+      x-santander-security-encrypt-type: normal
+
+    PageListCobrancaRequestType:
+      type: string
+      example: 1
+      description: Billing status. A = Aberto; L = Liquidado
+      minLength: 1
+      maxLength: 80
+      x-santander-security-cdo-level: internal
+      x-santander-security-encrypt-type: normal
+
+    CreateImportarCobrancaRequestType:
+      type: object
+      required:
+        - operationNumber
+        - bankReference
+        - clientName
+        - partyDrawee
+        - cityDrawee
+        - operationAmount
+        - countryDrawee
+        - operationDate
+        - paymentType
+        - payerAcronym
+        - payerAccount
+        - presentorAcronym
+        - presentorAccount
+        - currencySigla
+        - infoCredit
+        - invoiceNumber
+        - banktradeAccountNumber
+        - banktradePrefix
+        - colletingPresentingBank
+        - drawee
+        - instructions
+        - documents
+        - draft
+        - transport
+        - invoice
+        - consular
+        - insurance
+        - origin
+        - inspection
+        - weight
+        - packing
+        - phyto
+        - quality
+        - others
+        - ultimateCountryOfDischarge
+      properties:
+        internalReference:
+          type: string
+          example: "Teste0107a"
+          description: Internal reference
+          minLength: 0
+          maxLength: 73
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+        invoiceNumber:
+          type: string
+          example: "Invoice0107"
+          description: Invoice number
+          minLength: 0
+          maxLength: 16
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+        clientName:
+          type: string
+          example: "Teste0107"
+          description: Customer reference
+          minLength: 1
+          maxLength: 16
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+        operationAmount:
+          type: integer
+          example: "1000"
+          description: Collection value
+          minLength: 1
+          maxLength: 20
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+        billExchangeDays:
+          type: integer
+          example: "92"
+          minLength: 1
+          maxLength: 9999
+          description: Withdrawal Due Date
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+        maturityDate:
+          type: string
+          format: date-time
+          example: "30/07/2021"
+          description: Due Date / Fixed Date
+          minLength: 0
+          maxLength: 8
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+        operationDate:
+          type: string
+          format: date-time
+          example: "01/07/2021"
+          description: Collection date
+          minLength: 8
+          maxLength: 8
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+        shipmentDate:
+          type: string
+          format: date-time
+          example: "01/07/2021"
+          description: Shipment Date
+          minLength: 0
+          maxLength: 8
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+        paymentType:
+          type: string
+          example: "Aceite"
+          description: Payment Type
+          minLength: 1
+          maxLength: 50
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+        billExchangeDate:
+          type: string
+          format: date-time
+          example: "01/07/2021"
+          description: Bill of exchange date
+          minLength: 0
+          maxLength: 8
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+        auxBillExchangeDate:
+          type: string
+          format: date-time
+          example: "01/07/2021"
+          description: Date of Transport Document
+          minLength: 0
+          maxLength: 8
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+        billExchangeType:
+          type: string
+          example: "Fixed Maturity"
+          description: Invoice type
+          maxLength: 99999
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+        presentorAccount:
+          type: string
+          example: "2916265000160"
+          description: Sender document
+          minLength: 1
+          maxLength: 16
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+        currencySigla:
+          type: string
+          example: "USD"
+          description: Field for including currency, according to ISO 4217 standard
+          maxLength: 3
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+        infoCredit:
+          type: string
+          example: "11000"
+          description: Banker information
+          minLength: 1
+          maxLength: 80
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+        banktradeAccountNumber:
+          type: string
+          example: "B09999"
+          description: Account number
+          minLength: 1
+          maxLength: 16
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+        banktradePrefix:
+          type: string
+          example: "D"
+          description: Account digit
+          minLength: 1
+          maxLength: 16
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+        colletingPresentingBank:
+          type: object
+          required:
+            - beneficiaryName
+            - contryCode
+          properties:
+            beneficiaryName:
+              type: string
+              example: "SANTANDER CAYMAN HK "
+              description: Collecting bank
+              x-santander-security-cdo-level: internal
+              x-santander-security-encrypt-type: normal
+            contryCode:
+              type: string
+              example: "KY"
+              description: Country code of the collecting bank
+              x-santander-security-cdo-level: internal
+              x-santander-security-encrypt-type: normal
+        shipmentVia:
+          type: object
+          properties:
+            beneficiaryName:
+              type: string
+              example: "Vessel: MSC Magali"
+              description: Type of transport
+              x-santander-security-cdo-level: internal
+              x-santander-security-encrypt-type: normal
+            contryCode:
+              type: string
+              example: "BR"
+              description: Country code of origin
+              x-santander-security-cdo-level: internal
+              x-santander-security-encrypt-type: normal
+        shipmentTo:
+          type: object
+          properties:
+            beneficiaryName:
+              type: string
+              example: "NAGOYA"
+              description: Download address
+              x-santander-security-cdo-level: internal
+              x-santander-security-encrypt-type: normal
+            contryCode:
+              type: string
+              example: "BR"
+              description: Discharge country code
+              x-santander-security-cdo-level: internal
+              x-santander-security-encrypt-type: normal
+        ultimateCountryOfDischarge:
+          type: object
+          required:
+            - beneficiaryName
+            - contryCode
+          properties:
+            beneficiaryName:
+              type: string
+              example: "BR"
+              description: Final destination
+              x-santander-security-cdo-level: internal
+              x-santander-security-encrypt-type: normal
+            contryCode:
+              type: string
+              example: "JP"
+              description: Country code of final destination
+              x-santander-security-cdo-level: internal
+              x-santander-security-encrypt-type: normal
+        consignedTo:
+          type: object
+          properties:
+            beneficiaryName:
+              type: string
+              example: "RODRIGO NAKANO"
+              description: Name of consignee
+              x-santander-security-cdo-level: internal
+              x-santander-security-encrypt-type: normal
+            contryCode:
+              type: string
+              example: "BR"
+              description: Consignee's country code
+              x-santander-security-cdo-level: internal
+              x-santander-security-encrypt-type: normal
+        ourCharges:
+          type: string
+          example: "0.00"
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+        interests:
+          type: string
+          example: "0.00"
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+        shippedOn:
+          type: string
+          example: "TRANSPORTE BARCO"
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+        drawee:
+          type: object
+          required:
+            - name
+            - address
+            - city
+            - country
+          properties:
+            name:
+              type: string
+              example: "Drawee Name"
+              x-santander-security-cdo-level: internal
+              x-santander-security-encrypt-type: normal
+            address:
+              type: string
+              example: "AV ATRALD"
+              x-santander-security-cdo-level: internal
+              x-santander-security-encrypt-type: normal
+            city:
+              type: string
+              example: "SÃO PAULO"
+              x-santander-security-cdo-level: internal
+              x-santander-security-encrypt-type: normal
+            country:
+              type: string
+              example: "BRASIL"
+              x-santander-security-cdo-level: internal
+              x-santander-security-encrypt-type: normal
+        mailTo:
+          type: object
+          required:
+            - biccode
+            - payerAccount
+          properties:
+            biccode:
+              type: string
+              example: "BSCHKYK0XX"
+              description: BICCODE of the Collecting Bank
+              x-santander-security-cdo-level: internal
+              x-santander-security-encrypt-type: normal
+            payerAccount:
+              type: integer
+              example: "10027"
+              description: Collecting bank account code
+              minLength: 1
+              maxLength: 16
+              x-santander-security-cdo-level: internal
+              x-santander-security-encrypt-type: normal
+            name:
+              type: string
+              example: "adasd"
+              x-santander-security-cdo-level: internal
+              x-santander-security-encrypt-type: normal
+            address:
+              type: string
+              example: "AV ATRALD"
+              x-santander-security-cdo-level: internal
+              x-santander-security-encrypt-type: normal
+        additionalInformation:
+          type: string
+          example: "others others"
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+        instructions:
+          type: array
+          minLength: 1
+          maxLength: 13
+          items:
+            type: object
+            required:
+              - code
+              - description
+            properties:
+              code:
+                type: integer
+                example: 1
+                x-santander-security-cdo-level: internal
+                x-santander-security-encrypt-type: normal
+              description:
+                type: string
+                example: "clausau 1"
+                x-santander-security-cdo-level: internal
+                x-santander-security-encrypt-type: normal
+        documents:
+          type: array
+          minLength: 12
+          maxLength: 12
+          items:
+            type: object
+            required:
+              - type
+              - typeOrig
+              - copy
+            properties:
+              type:
+                type: string
+                example: "Draft"
+                x-santander-security-cdo-level: internal
+                x-santander-security-encrypt-type: normal
+              typeOrig:
+                type: integer
+                example: 12
+                x-santander-security-cdo-level: internal
+                x-santander-security-encrypt-type: normal
+              copy:
+                type: integer
+                example: 12
+                x-santander-security-cdo-level: internal
+                x-santander-security-encrypt-type: normal
+
+    ImportarCobrancaResponseType:
+      type: object
+      required:
+        - code
+        - message
+        - data
+        - exportChargesId
+      properties:
+        code:
+          type: integer
+          example: 0
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+        message:
+          type: string
+          example: "Foram processados 1 dos 1 registros de cobrança enviados."
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+        data:
+          type: integer
+          example: 0
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+        exportChargesId:
+          type: integer
+          example: 123456
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+
+    ListarOperacoesRequestType:
+      type: object
+      properties:
+        dataIinicio:
+          type: string
+          format: date-time
+          example: "11/10/2022"
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+        dataFim:
+          type: string
+          format: date-time
+          example: "22/10/2023"
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+        documentoCliente:
+          type: string
+          example: ""
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+        statusPesquisa:
+          type: string
+          example: "9"
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+        paginacao:
+          type: object
+          properties:
+            pagina:
+              type: integer
+              example: 1
+              x-santander-security-cdo-level: internal
+              x-santander-security-encrypt-type: normal
+            paginaAtual:
+              type: integer
+              example: 1
+              x-santander-security-cdo-level: internal
+              x-santander-security-encrypt-type: normal
+            registrosPorPagina:
+              type: integer
+              example: 20
+              x-santander-security-cdo-level: internal
+              x-santander-security-encrypt-type: normal
+            totalPaginas:
+              type: integer
+              example: 0
+              x-santander-security-cdo-level: internal
+              x-santander-security-encrypt-type: normal
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+
+    ListarOperacoesResponseType:
+      type: object
+      required:
+        - code
+        - message
+        - data
+        - paginacao
+      properties:
+        code:
+          type: integer
+          example: 0
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+        message:
+          type: string
+          example: "SUCESSO"
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+        data:
+          type: object
+          required:
+            - listaOperacoes
+          properties:
+            listaOperacoes:
+              type: array
+              items:
+                type: object
+                required:
+                  - id
+                  - codigoOperacao
+                  - dataOperacao
+                  - codigoCliente
+                  - nomeCliente
+                  - valorOperacao
+                  - moeda
+                  - statusVi
+                  - justificativaVi
+                  - textoRetornoIntegracaoCobrancaVi
+                  - bankId
+                  - banqueiro
+                  - referenciaFatura
+                  - nomeImportador
+                  - paisImportador
+                  - dataVencimentoCobranca
+                properties:
+                  id:
+                    type: integer
+                    example: 15679
+                    x-santander-security-cdo-level: internal
+                    x-santander-security-encrypt-type: normal
+                  codigoOperacao:
+                    type: string
+                    example: "22472"
+                    x-santander-security-cdo-level: internal
+                    x-santander-security-encrypt-type: normal
+                  dataOperacao:
+                    type: string
+                    format: date-time
+                    example: "2022-10-13"
+                    x-santander-security-cdo-level: internal
+                    x-santander-security-encrypt-type: normal
+                  codigoCliente:
+                    type: string
+                    example: "8118881"
+                    x-santander-security-cdo-level: internal
+                    x-santander-security-encrypt-type: normal
+                  nomeCliente:
+                    type: string
+                    example: "LRQ RTO"
+                    x-santander-security-cdo-level: internal
+                    x-santander-security-encrypt-type: normal
+                  valorOperacao:
+                    type: string
+                    example: "123456"
+                    x-santander-security-cdo-level: internal
+                    x-santander-security-encrypt-type: normal
+                  moeda:
+                    type: string
+                    example: "USD"
+                    x-santander-security-cdo-level: internal
+                    x-santander-security-encrypt-type: normal
+                  statusVi:
+                    type: integer
+                    example: 2
+                    x-santander-security-cdo-level: internal
+                    x-santander-security-encrypt-type: normal
+                  justificativaVi:
+                    type: string
+                    example: "ok"
+                    minLength: 1
+                    maxLength: 50
+                    x-santander-security-cdo-level: internal
+                    x-santander-security-encrypt-type: normal
+                  textoRetornoIntegracaoCobrancaVi:
+                    type: string
+                    example: "<faultstring xml:lang=\"pt-BR\">The formatter threw an exception while trying to deserialize the message: There was an error while trying to deserializ"
+                    minLength: 1
+                    maxLength: 50
+                    x-santander-security-cdo-level: internal
+                    x-santander-security-encrypt-type: normal
+                  bankId:
+                    type: string
+                    example: "2000294"
+                    x-santander-security-cdo-level: internal
+                    x-santander-security-encrypt-type: normal
+                  banqueiro:
+                    type: string
+                    example: "BSCHKYK0XX"
+                    x-santander-security-cdo-level: internal
+                    x-santander-security-encrypt-type: normal
+                  referenciaFatura:
+                    type: string
+                    example: "INVOIICENR"
+                    x-santander-security-cdo-level: internal
+                    x-santander-security-encrypt-type: normal
+                  nomeImportador:
+                    type: string
+                    example: "JAP ONE S.A."
+                    x-santander-security-cdo-level: internal
+                    x-santander-security-encrypt-type: normal
+                  paisImportador:
+                    type: string
+                    example: "JP"
+                    x-santander-security-cdo-level: internal
+                    x-santander-security-encrypt-type: normal
+                  dataVencimentoCobranca:
+                    type: string
+                    format: date-time
+                    example: "2022-10-26"
+                    x-santander-security-cdo-level: internal
+                    x-santander-security-encrypt-type: normal
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+        paginacao:
+          type: object
+          required:
+            - paginaAtual
+            - totalPaginas
+            - pagina
+            - registrosPorPagina
+          properties:
+            paginaAtual:
+              type: integer
+              example: 1
+              x-santander-security-cdo-level: internal
+              x-santander-security-encrypt-type: normal
+            totalPaginas:
+              type: integer
+              example: 78
+              x-santander-security-cdo-level: internal
+              x-santander-security-encrypt-type: normal
+            pagina:
+              type: integer
+              example: 20
+              x-santander-security-cdo-level: internal
+              x-santander-security-encrypt-type: normal
+            registrosPorPagina:
+              type: integer
+              example: 1
+              x-santander-security-cdo-level: internal
+              x-santander-security-encrypt-type: normal
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+
+    CreateCartaRemessaRequestType:
+      type: object
+      required:
+        - numeroDocumento
+      properties:
+        numeroDocumento:
+          type: string
+          example: "01429082000157"
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+
+    CreateCartaRemessaResponseType:
+      type: object
+      properties:
+        cftId:
+          type: string
+          example: "b11bd62a26ab4eb4a6d817d70fbbb2e5_vh_int_vh_U_AZ_1695218255"
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+
+    DownloadCartaRemessaRequestType:
+      type: object
+      properties:
+        reference:
+          type: string
+          example: "865509"
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+        documentNumber:
+          type: string
+          example: "01429082000157"
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+        cftId:
+          type: string
+          example: "b11bd62a26ab4eb4a6d817d70fbbb2e5_vh_int_vh_U_AZ_1695218255"
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+
+    DownloadCartaRemessaResponseType:
+      type: object
+      properties:
+        fileName:
+          type: string
+          example: "CARTA_REMESSA__20230920105733.pdf"
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+        documentByte:
+          type: string
+          example: "JVBERi0xLjQKJeLjz9MNCjQgMCBvYmoKPDwKL1R5cGUvWE9iamVjdAovU3VidHlwZS9Gb3JtCi9Gb3JtVHlwZSAxCi9CQ..."
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+        mimeType:
+          type: string
+          example: "application/pdf"
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+
+    ListCobrancaResponseOkType:
+      type: object
+      properties:
+        paginator:
+          type: object
+          properties:
+            pagAtual:
+              type: integer
+              example: 1
+              x-santander-security-cdo-level: internal
+              x-santander-security-encrypt-type: normal
+            totPaginas:
+              type: integer
+              example: 8
+              x-santander-security-cdo-level: internal
+              x-santander-security-encrypt-type: normal
+            totRegistros:
+              type: integer
+              example: 8
+              x-santander-security-cdo-level: internal
+              x-santander-security-encrypt-type: normal
+            pagAnterior:
+              type: integer
+              example: 0
+              x-santander-security-cdo-level: internal
+              x-santander-security-encrypt-type: normal
+            pagPosterior:
+              type: integer
+              example: 1
+              x-santander-security-cdo-level: internal
+              x-santander-security-encrypt-type: normal
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+        list:
+          type: array
+          items:
+            type: object
+            properties:
+              numeroPernumper:
+                type: string
+                example: "08118881"
+                x-santander-security-cdo-level: internal
+                x-santander-security-encrypt-type: normal
+              agencia:
+                type: integer
+                example: 33
+                x-santander-security-cdo-level: internal
+                x-santander-security-encrypt-type: normal
+              numero:
+                type: string
+                example: "CEX1274"
+                minLength: 1
+                maxLength: 50
+                x-santander-security-cdo-level: internal
+                x-santander-security-encrypt-type: normal
+              documentNumber:
+                type: string
+                example: "2916265000160"
+                x-santander-security-cdo-level: internal
+                x-santander-security-encrypt-type: normal
+              nomeAb:
+                type: string
+                example: "08118881"
+                x-santander-security-cdo-level: internal
+                x-santander-security-encrypt-type: normal
+              nomeImportador:
+                type: string
+                example: "MAGMA FOODS NV"
+                x-santander-security-cdo-level: internal
+                x-santander-security-encrypt-type: normal
+              nomeExportador:
+                type: string
+                example: "LRQ RTO"
+                x-santander-security-cdo-level: internal
+                x-santander-security-encrypt-type: normal
+              enderecoImportador:
+                type: string
+                example: null
+                x-santander-security-cdo-level: internal
+                x-santander-security-encrypt-type: normal
+              nomeAgente:
+                type: string
+                example: null
+                x-santander-security-cdo-level: internal
+                x-santander-security-encrypt-type: normal
+              nomeBancoRemetente:
+                type: string
+                example: "BANCO SANTANDER CAYMAN HK"
+                x-santander-security-cdo-level: internal
+                x-santander-security-encrypt-type: normal
+              nomeCourier:
+                type: string
+                example: null
+                x-santander-security-cdo-level: internal
+                x-santander-security-encrypt-type: normal
+              numeroCourier:
+                type: string
+                example: null
+                x-santander-security-cdo-level: internal
+                x-santander-security-encrypt-type: normal
+              numeroBl:
+                type: string
+                example: null
+                x-santander-security-cdo-level: internal
+                x-santander-security-encrypt-type: normal
+              docct:
+                type: string
+                example: "Ver instrucoes"
+                x-santander-security-cdo-level: internal
+                x-santander-security-encrypt-type: normal
+              refInterna:
+                type: string
+                example: null
+                x-santander-security-cdo-level: internal
+                x-santander-security-encrypt-type: normal
+              dataRg:
+                type: string
+                example: "12/09/2023"
+                minLength: 10
+                maxLength: 10
+                x-santander-security-cdo-level: internal
+                x-santander-security-encrypt-type: normal
+              dataVc:
+                type: string
+                example: "12/09/2023"
+                minLength: 10
+                maxLength: 10
+                x-santander-security-cdo-level: internal
+                x-santander-security-encrypt-type: normal
+              dataEb:
+                type: string
+                example: null
+                x-santander-security-cdo-level: internal
+                x-santander-security-encrypt-type: normal
+              valorAgt:
+                type: integer
+                example: 0
+                x-santander-security-cdo-level: internal
+                x-santander-security-encrypt-type: normal
+              valorDpc:
+                type: integer
+                example: 0
+                x-santander-security-cdo-level: internal
+                x-santander-security-encrypt-type: normal
+              valorJrs:
+                type: integer
+                example: 0
+                x-santander-security-cdo-level: internal
+                x-santander-security-encrypt-type: normal
+              valorBco:
+                type: integer
+                example: 131220
+                x-santander-security-cdo-level: internal
+                x-santander-security-encrypt-type: normal
+              moeda:
+                type: integer
+                example: 220
+                x-santander-security-cdo-level: internal
+                x-santander-security-encrypt-type: normal
+              valorSaldo:
+                type: integer
+                example: 131220
+                x-santander-security-cdo-level: internal
+                x-santander-security-encrypt-type: normal
+              swift:
+                type: string
+                example: "USD"
+                x-santander-security-cdo-level: internal
+                x-santander-security-encrypt-type: normal
+              status:
+                type: string
+                example: "ABERTA"
+                x-santander-security-cdo-level: internal
+                x-santander-security-encrypt-type: normal
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+
+    ErrorTemplate:
+      required:
+        - _details
+        - _errorCode
+        - _message
+        - _timestamp
+        - _traceId
+      type: object
+      properties:
+        _errorCode:
+          minimum: 0
+          type: integer
+          description: Error code
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+        _message:
+          maxLength: 30
+          type: string
+          description: Error message
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+        _details:
+          maxLength: 100
+          type: string
+          description: Error detail message.
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+        _timestamp:
+          type: string
+          description: Date and time when it happens
+          format: date-time
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+        _traceId:
+          type: string
+          description: Data received in x-traceId header parameter or generated uuid,
+            if not received
+          format: uuid
+          x-santander-security-cdo-level: internal
+          x-santander-security-encrypt-type: normal
+        _errors:
+          type: array
+          description: Additional information about error
+          items:
+            required:
+              - _message
+            type: object
+            properties:
+              _code:
+                minimum: 0
+                type: integer
+                description: Specific error code
+                x-santander-security-cdo-level: internal
+                x-santander-security-encrypt-type: normal
+              _field:
+                maxLength: 50
+                type: string
+                description: Field name related with error
+                x-santander-security-cdo-level: internal
+                x-santander-security-encrypt-type: normal
+              _message:
+                maxLength: 100
+                type: string
+                description: Field name related with error
+                x-santander-security-cdo-level: internal
+                x-santander-security-encrypt-type: normal
+      description: Error Data. You must not return sensible data here. In order to
+        accept multiple languages, request Accept-Language header parameter.
+      x-santander-dictionary-entity: ErrorTemplate
+
+  parameters:
+    DocumentNumber:
+      name: X-Santander-Document-Number
+      in: header
+      description: Numero do documento
+      required: true
+      explode: false
+      schema:
+        $ref: '#/components/schemas/DocumentNumberRequestType'
+
+    RemittanceLetterId:
+      name: remittanceLetterId
+      in: path
+      description: Id de identificação da carta
+      required: true
+      style: simple
+      explode: false
+      schema:
+        $ref: '#/components/schemas/RemittanceLetterIdType'
+
+    X-Application-KeyTemplate:
+      name: 'X-Application-key'
+      in: header
+      description: ClientID
+      required: true
+      explode: false
+      schema:
+        $ref: '#/components/schemas/X-Application-KeyType'
+
+    ExportChargesId:
+      name: exportChargeId
+      in: path
+      description: Id de identificação da cobrança
+      required: true
+      style: simple
+      explode: false
+      schema:
+        $ref: '#/components/schemas/ExportChargesIdType'
+
+    LimitTemplate:
+      name: '_limit'
+      in: query
+      description: Number of records to be returned
+      x-santander-dictionary-entity: LimitParameterTemplate
+      required: false
+      schema:
+        $ref: '#/components/schemas/LimitTypeTemplate'
+      examples:
+        200-Found:
+          summary: Successfully found
+          value: 2
+        400-WrongExpandAttribute:
+          summary: Wrong expand attribute
+          value: 2
+        500-InternalServerError:
+          summary: Internal server error
+          value: 10
+
+    OffsetTemplate:
+      name: '_offset'
+      in: query
+      description: Number of records to be skipped
+      x-santander-dictionary-entity: OffsetParameterTemplate
+      required: false
+      schema:
+        $ref: '#/components/schemas/OffsetTypeTemplate'
+      examples:
+        200-Found:
+          summary: Successfully found
+          value: 0
+        400-WrongExpandAttribute:
+          summary: Wrong expand attribute
+          value: 0
+        500-InternalServerError:
+          summary: Internal server error
+          value: 50
+
+    SortTemplate:
+      name: '_sort'
+      in: query
+      description: Sort the result
+      x-santander-dictionary-entity: SortParameterTemplate
+      required: false
+      style: form
+      explode: false
+      allowReserved: true
+      schema:
+        $ref: '#/components/schemas/SortTypeTemplate'
+      examples:
+        200-Found:
+          summary: Successfully found
+          value: [+age,-name]
+        400-WrongExpandAttribute:
+          summary: Wrong expand attribute
+          value: [+age,-name]
+        500-InternalServerError:
+          summary: Internal server error
+          value: [+ages,-names]
+
+    NumeroDocumentoTemplate:
+      name: 'numeroDocumento'
+      in: query
+      description: Número do documento CNPJ
+      required: true
+      explode: false
+      schema:
+        $ref: '#/components/schemas/NumeroDocumentoListCobrancaRequestType'
+
+    DataInicioTemplate:
+      name: 'dataInicio'
+      in: query
+      description: Data início para pesquisa das cobranças
+      required: true
+      explode: false
+      schema:
+        $ref: '#/components/schemas/DataInicioListCobrancaRequestType'
+
+    DataFimTemplate:
+      name: 'dataFim'
+      in: query
+      description: Data fim para pesquisa das cobranças
+      required: true
+      explode: false
+      schema:
+        $ref: '#/components/schemas/DataFimListCobrancaRequestType'
+
+    ReferenciaTemplate:
+      name: 'referencia'
+      in: query
+      description: Referência da cobrança
+      required: false
+      explode: false
+      schema:
+        $ref: '#/components/schemas/ReferenciaListCobrancaRequestType'
+
+    MoedaTemplate:
+      name: 'moeda'
+      in: query
+      description: Campo para inclusão da moeda, conforme padrão ISO 4217
+      required: false
+      explode: false
+      schema:
+        $ref: '#/components/schemas/MoedaListCobrancaRequestType'
+
+    FaturaTemplate:
+      name: 'fatura'
+      in: query
+      description: 'Informe o tipo da fatura'
+      required: false
+      explode: false
+      schema:
+        $ref: '#/components/schemas/FaturaListCobrancaRequestType'
+
+    NumeroBlTemplate:
+      name: 'numeroBl'
+      in: query
+      description: Número do courrier
+      required: false
+      explode: false
+      schema:
+        $ref: '#/components/schemas/NumeroBlListCobrancaRequestType'
+
+    ImportadorTemplate:
+      name: 'importador'
+      in: query
+      description: Nome do importador
+      required: false
+      explode: false
+      schema:
+        $ref: '#/components/schemas/ImportadorListCobrancaRequestType'
+
+    StatusTemplate:
+      name: 'status'
+      in: query
+      description: Status da combrança. A = Aberto; L = Liquidado
+      required: false
+      explode: false
+      schema:
+        $ref: '#/components/schemas/StatusListCobrancaRequestType'
+
+    PageTemplate:
+      name: 'page'
+      in: query
+      description: Página de consulta
+      required: false
+      explode: false
+      schema:
+        $ref: '#/components/schemas/PageListCobrancaRequestType'
+
+  requestBodies:
+    CreateImportarCobrancaRequest:
+      description: .
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CreateImportarCobrancaRequestType'
+
+    ListarOperacoesRequest:
+      description: .
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ListarOperacoesRequestType'
+
+    CreateCartaRemessaRequest:
+      description: .
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CreateCartaRemessaRequestType'
+
+    DownloadCartaRemessaRequest:
+      description: .
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/DownloadCartaRemessaRequestType'
+
+  responses:
+    ListCobrancaResponseOk:
+      description: .
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/PageableTracking'
+
+    ImportarCobrancaResponseOk:
+      description: .
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ImportarCobrancaResponseType'
+
+    ListarOperacoesResponseOk:
+      description: .
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ListarOperacoesResponseType'
+
+    CreateCartaRemessaResponseOk:
+      description: .
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CreateCartaRemessaResponseType'
+
+    DownloadCartaRemessaResponseOk:
+      description: .
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/DownloadCartaRemessaResponseType'
+
+    BadRequest:
+      description: Bad Request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorTemplate'
+          example:
+            _errorCode: 400
+            _message: Bad request
+            _details: Bad request.
+            _timestamp: 2021-02-11T21:41:43.286Z
+            _traceId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+
+    Unauthorized:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorTemplate'
+          example:
+            _errorCode: 401
+            _message: Unauthorized
+            _details: Unauthorized.
+            _timestamp: 2021-02-11T21:41:43.286Z
+            _traceId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+
+    Forbidden:
+      description: Forbidden
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorTemplate'
+          example:
+            _errorCode: 403
+            _message: Forbidden
+            _details: Forbidden.
+            _timestamp: 2021-02-11T21:41:43.286Z
+            _traceId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+
+    NotFound:
+      description: Not Found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorTemplate'
+          example:
+            _errorCode: 404
+            _message: Not found
+            _details: Not found.
+            _timestamp: 2021-02-11T21:41:43.286Z
+            _traceId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+
+    NotAcceptable:
+      description: Not Acceptable
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorTemplate'
+          example:
+            _errorCode: 406
+            _message: Not acceptable
+            _details: Not acceptable.
+            _timestamp: 2021-02-11T21:41:43.286Z
+            _traceId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+
+    UnprocessableEntity:
+      description: Business Error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorTemplate'
+          example:
+            _errorCode: 422
+            _message: Unprocessable entity
+            _details: Unprocessable entity.
+            _timestamp: 2021-02-11T21:41:43.286Z
+            _traceId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+
+    InternalServerError:
+      description: Internal Server Error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorTemplate'
+          example:
+            _errorCode: 500
+            _message: Internal Server Error
+            _details: An internal server error occurred while performing this
+              action. Contact the Administrator.
+            _timestamp: 2021-02-11T21:41:43.286Z
+            _traceId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+
+  headers:
+    Location:
+      description: The URI to the resource
+      x-santander-dictionary-entity: LocationHeaderTemplate
+      required: true
+      schema:
+        type: string
+        format: uri
+
+  securitySchemes:
+    ExternalToken:
+      description: JWE token for external new api consumption.
+      type: http
+      scheme: bearer
+      bearerFormat: JWE
+
+    ApiKeyHeader:
+      description: Header api key for new api consumption.
+      type: apiKey
+      in: header
+      name: api-key

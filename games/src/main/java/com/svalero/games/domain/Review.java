@@ -10,7 +10,7 @@ import java.time.LocalDate;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@Entity(name = "review")
+@Entity(name = "Review")
 @Table(name = "reviews")
 public class Review {
 
@@ -22,7 +22,7 @@ public class Review {
     @Column
     private String comment;
     @Column
-    private int rate;
+    private Integer rate;
 
     @ManyToOne
     @JoinColumn(name = "game_id")

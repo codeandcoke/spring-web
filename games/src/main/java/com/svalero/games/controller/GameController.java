@@ -7,7 +7,9 @@ import com.svalero.games.exception.GameNotFoundException;
 import com.svalero.games.exception.UserNotFoundException;
 import com.svalero.games.service.GameService;
 import jakarta.validation.Valid;
+import org.hibernate.annotations.Parameter;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
@@ -23,10 +25,11 @@ public class GameController {
     private GameService gameService;
 
     @GetMapping("/games")
-    public ResponseEntity<List<Game>> getGames() {
-        // TODO Analizar la petición
-        List<Game> games = gameService.getGames();
-        // TODO Preparar la respuesta
+    public ResponseEntity<List<Game>> getGames(
+            @RequestParam(name = "rate", required = false) Integer rate,
+            @RequestParam(name = "publisher", required = false) String publisher,
+            @RequestParam(name = "maxUsers", required = false) Integer maxUsers) {
+        List<Game> games = gameService.getGames(rate, publisher, maxUsers);
         return new ResponseEntity<>(games, HttpStatus.OK);
     }
 

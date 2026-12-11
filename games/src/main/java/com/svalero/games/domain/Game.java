@@ -13,7 +13,7 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@Entity(name = "game")
+@Entity(name = "Game")
 @Table(name = "games")
 public class Game {
     @Id
@@ -31,16 +31,16 @@ public class Game {
     private LocalDate registeredDate;
     @Column
     @Positive
-    private float price;
+    private Float price;
     @Column
     private String description;
     @Column
     @Min(1)
     @Max(5)
-    private int rate;
+    private Integer rate;
     @Column
     @Min(1)
-    private int maxUsers;
+    private Integer maxUsers;
 
     @OneToMany(mappedBy = "game")
     @JsonBackReference(value = "reviews")

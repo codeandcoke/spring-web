@@ -24,9 +24,8 @@ public class GameService {
     @Autowired
     private ModelMapper modelMapper;
 
-    public List<Game> getGames() {
-        List<Game> games = gameRepository.findAll();
-        // TODO Añadir la lógica necesaria
+    public List<Game> getGames(Integer rate, String publisher, Integer maxUsers) {
+        List<Game> games = gameRepository.findWithFilters(rate, publisher, maxUsers);
         return games;
     }
 
